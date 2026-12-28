@@ -9,7 +9,7 @@
 <h1 align="center">dashboardbase MCP</h1>
 
 <p align="center">
-  <strong>Stop guessing whether your dashboard JSON is right. Ask.</strong>
+  <strong>Ask your AI tool for a dashboard. Or just ask it whether your JSON is right.</strong>
 </p>
 
 <p align="center">
@@ -19,13 +19,91 @@
   <a href="https://www.dashboardbase.com"><img src="https://img.shields.io/badge/dashboardbase.com-0a0a0a" alt="dashboardbase"></a>
 </p>
 
-This is the official [MCP server](https://modelcontextprotocol.io) for [dashboardbase](https://www.dashboardbase.com). Add it to your AI tool and it can check a widget endpoint's response — or a whole dashboard setup file — against the contract dashboardbase actually enforces, before you ever open the app.
+This is the official home of the [MCP servers](https://modelcontextprotocol.io) for [dashboardbase](https://www.dashboardbase.com). There are two, and you only need one:
 
-> The [dashboardbase skill](https://github.com/dashboardbase/skills) teaches your agent the JSON contract. This MCP lets it **check its own work**. Use both: the skill gets the shape right, the MCP proves it.
+| | **Hosted server** | **Local validator** (this repo) |
+| --- | --- | --- |
+| **What your agent can do** | Create, build, wire, change and share dashboards | Check widget responses and setup files, and make an import link |
+| **Account** | Sign in with dashboardbase | None |
+| **Where it runs** | `https://api.dashboardbase.com/mcp` | On your machine, through `npx` |
+| **Validation tools** | Included | Included |
+
+Have an account, or want a whole dashboard? Use the [hosted server](#hosted-server). Just checking JSON? Use the [local validator](#local-validator).
 
 ---
 
-## What this MCP does
+## Hosted server
+
+Connect it, sign in, and ask: _"Make me a dashboard with MRR, signups and churn."_ Your agent looks at the data your project has, plans the board, writes one read-only endpoint per widget in your own code and wires them up. dashboardbase hosts the result.
+
+**Claude Code**
+
+```bash
+claude mcp add --transport http dashboardbase https://api.dashboardbase.com/mcp
+```
+
+Then type `/mcp`, pick `dashboardbase` and sign in.
+
+**Claude** (web, desktop and phone): Settings → Connectors → Add custom connector, with the URL `https://api.dashboardbase.com/mcp`. You can plan, share and check boards here. Building the endpoints takes a coding agent with your repository open.
+
+**Codex**
+
+```bash
+codex mcp add dashboardbase --url https://api.dashboardbase.com/mcp
+```
+
+If the sign-in doesn't open by itself, run `codex mcp login dashboardbase`.
+
+**Cursor**, in `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "dashboardbase": {
+      "url": "https://api.dashboardbase.com/mcp"
+    }
+  }
+}
+```
+
+**VS Code**, in `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "dashboardbase": {
+      "type": "http",
+      "url": "https://api.dashboardbase.com/mcp"
+    }
+  }
+}
+```
+
+Or in one click:
+
+<a href="https://insiders.vscode.dev/redirect/mcp/install?name=dashboardbase&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fapi.dashboardbase.com%2Fmcp%22%7D"><img src="https://img.shields.io/badge/VS_Code-Install_hosted-0098FF?logo=visualstudiocode&logoColor=white" alt="Install the hosted server in VS Code"></a>
+<a href="cursor://anysphere.cursor-deeplink/mcp/install?name=dashboardbase&config=eyJ1cmwiOiJodHRwczovL2FwaS5kYXNoYm9hcmRiYXNlLmNvbS9tY3AifQ%3D%3D"><img src="https://img.shields.io/badge/Cursor-Install_hosted-000000?logo=cursor&logoColor=white" alt="Install the hosted server in Cursor"></a>
+
+Other tools can't sign in yet: we turn them on one at a time. [Tell us](mailto:support@dashboardbase.com) which one you use.
+
+**Good to know**
+
+- The assistant can only do what you can do yourself in dashboardbase. Billing, removing members and deleting a workspace stay in the app.
+- API keys never go through the chat. When an endpoint needs one, you get a link and enter it in dashboardbase.
+- Disconnect a tool any time under Settings → Connected tools.
+- Already installed the local validator as `dashboardbase`? Remove it first (`claude mcp remove dashboardbase`). The hosted server has the same checks.
+
+The hosted server's code isn't in this repo. More at [dashboardbase.com/mcp](https://www.dashboardbase.com/mcp).
+
+---
+
+## Local validator
+
+Everything from here on is about the package in this repo. Add it to your AI tool and it can check a widget endpoint's response — or a whole dashboard setup file — against the contract dashboardbase actually enforces, before you ever open the app.
+
+> The [dashboardbase skill](https://github.com/dashboardbase/skills) teaches your agent the JSON contract. This MCP lets it **check its own work**. Use both: the skill gets the shape right, the MCP proves it.
+
+### What it does
 
 It gives your agent three tools:
 
@@ -37,7 +115,7 @@ It gives your agent three tools:
 
 All three call the public dashboardbase tools API. **No account, no API key, nothing to configure.**
 
-## Before / after
+### Before / after
 
 **Without it** — your agent writes an endpoint, you deploy it, you wire it into dashboardbase, the widget shows an error, you go read the docs, you fix it, you deploy again.
 
@@ -54,7 +132,7 @@ Invalid setup file — 2 errors, 1 warning
 
 ---
 
-## Install
+## Install the local validator
 
 ### Claude Code
 
@@ -150,7 +228,7 @@ Releases follow [semver](https://semver.org): new tools are a minor bump and nev
 
 ---
 
-## Using it
+## Using the local validator
 
 ### First, check it's connected
 
@@ -275,7 +353,8 @@ mcp/
 │   └── tools/              # One file per tool
 ├── test/                   # Unit tests, no network required
 ├── tools.json              # OpenAPI spec for the validation API
-├── server.json             # MCP Registry manifest
+├── server.json             # MCP Registry manifest for this package
+├── server.hosted.json      # MCP Registry manifest for the hosted server
 ├── manifest.json           # Claude Desktop bundle manifest
 └── Dockerfile
 ```

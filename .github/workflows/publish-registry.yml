@@ -3,8 +3,19 @@ name: Publish to the MCP Registry
 # Re-publishes the version already in server.json to the official MCP Registry,
 # without bumping, tagging or touching npm. For when Release published to npm but
 # the registry step failed — re-running Release would bump the version again.
+#
+# Also publishes the hosted server's own entry (server.hosted.json). It is a separate
+# entry on purpose: a client offered both from one could swap three anonymous tools for
+# the ones that need a sign-in. Bump its version by hand; the registry refuses a repeat.
 on:
   workflow_dispatch:
+    inputs:
+      server:
+        description: 'Which entry to publish'
+        required: true
+        type: choice
+        default: package
+        options: [package, hosted]
 
 permissions:
   contents: read
@@ -25,6 +36,7 @@ jobs:
           node-version: '22'
 
       - name: Wait for npm to serve this version
+        if: ${{ inputs.server == 'package' }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
           for i in $(seq 1 30); do
@@ -46,6 +58,7 @@ jobs:
           ./mcp-publisher login dns \
             --domain dashboardbase.com \
             --private-key "$MCP_REGISTRY_DNS_KEY"
-          ./mcp-publisher publish
+          ./mcp-publisher publish "$SERVER_FILE"
         env:
+          SERVER_FILE: ${{ inputs.server == 'hosted' && 'server.hosted.json' || 'server.json' }}
           MCP_REGISTRY_DNS_KEY: ${{ secrets.MCP_REGISTRY_DNS_KEY }}
