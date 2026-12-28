@@ -72,6 +72,7 @@ jobs:
             "https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION/mcp-publisher_linux_amd64.tar.gz" \
             | tar xz mcp-publisher
           ./mcp-publisher validate
+          ./mcp-publisher validate server.hosted.json
 
   docker:
     runs-on: ubuntu-latest

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.dashboardbase/hosted",
+  "title": "dashboardbase",
+  "description": "Ask for a dashboard: plan it, wire it to your own API endpoints, change and share it. Sign-in.",
+  "repository": {
+    "url": "https://github.com/dashboardbase/mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://www.dashboardbase.com/mcp",
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.dashboardbase.com/mcp"
+    }
+  ]
+}
